@@ -280,21 +280,49 @@ class TestWebSearch:
         _, kwargs = mock_post.call_args
         assert kwargs["params"]["full_urls"] == "true"
 
+    @patch("scrapeunblocker_haystack.search.requests.post")
+    def test_language_left_out_by_default(self, mock_post):
+        mock_post.return_value = _response(json_data={"organic": []})
+        search = ScrapeUnblockerWebSearch(api_key=API_KEY)
+        assert search.language is None
+
+        search.run(query="q")
+
+        _, kwargs = mock_post.call_args
+        assert "language" not in kwargs["params"]
+
+    @patch("scrapeunblocker_haystack.search.requests.post")
+    def test_language_sent_when_set(self, mock_post):
+        mock_post.return_value = _response(json_data={"organic": []})
+        search = ScrapeUnblockerWebSearch(api_key=API_KEY, language="pt-BR", proxy_country="br")
+
+        search.run(query="q")
+
+        _, kwargs = mock_post.call_args
+        assert kwargs["params"]["language"] == "pt-BR"
+        assert kwargs["params"]["proxy_country"] == "br"
+
     def test_to_dict_and_back(self):
-        search = ScrapeUnblockerWebSearch(api_key=ENV_KEY, top_k=5, proxy_country="us", full_urls=True)
+        search = ScrapeUnblockerWebSearch(
+            api_key=ENV_KEY, top_k=5, proxy_country="us", full_urls=True, language="de"
+        )
         data = search.to_dict()
         assert data["init_parameters"]["full_urls"] is True
+        assert data["init_parameters"]["language"] == "de"
         restored = ScrapeUnblockerWebSearch.from_dict(data)
         assert restored.top_k == 5
         assert restored.proxy_country == "us"
         assert restored.full_urls is True
+        assert restored.language == "de"
 
     def test_from_dict_of_older_version(self):
         data = ScrapeUnblockerWebSearch(api_key=ENV_KEY).to_dict()
         del data["init_parameters"]["full_urls"]
+        del data["init_parameters"]["language"]
 
         restored = ScrapeUnblockerWebSearch.from_dict(data)
         assert restored.full_urls is False
+        assert restored.language is None
 
 
 class TestTargetNotFound:

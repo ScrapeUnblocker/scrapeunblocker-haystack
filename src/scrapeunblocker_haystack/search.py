@@ -42,6 +42,7 @@ class ScrapeUnblockerWebSearch:
         base_url: str = DEFAULT_BASE_URL,
         timeout: int = DEFAULT_TIMEOUT,
         full_urls: bool = False,
+        language: Optional[str] = None,
     ) -> None:
         """
         :param api_key: ScrapeUnblocker API key. Read from `SCRAPEUNBLOCKER_API_KEY` by default.
@@ -55,6 +56,10 @@ class ScrapeUnblockerWebSearch:
             search. Without this flag the call returns sooner, and a result whose link has not come
             yet has the site's home page as its `link` (or a Google redirect link when Google shows
             no site). With it, the call takes up to about 40 seconds longer. Billed the same.
+        :param language: Language of the Google interface, as a language code: `de`, `fr`,
+            `pt-BR`, `zh-TW` (Google's `hl`). `None` means English. Google ranks by it too, so
+            `language="de"` with `proxy_country="de"` returns what a German user sees. A value
+            that is not a language code makes the API answer 422.
         """
         self.api_key = api_key
         self.pages_to_check = pages_to_check
@@ -63,6 +68,7 @@ class ScrapeUnblockerWebSearch:
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self.full_urls = full_urls
+        self.language = language
 
     def to_dict(self) -> Dict[str, Any]:
         """Serialize this component to a dictionary."""
@@ -75,6 +81,7 @@ class ScrapeUnblockerWebSearch:
             base_url=self.base_url,
             timeout=self.timeout,
             full_urls=self.full_urls,
+            language=self.language,
         )
 
     @classmethod
@@ -96,6 +103,8 @@ class ScrapeUnblockerWebSearch:
             params["proxy_country"] = self.proxy_country
         if self.full_urls:
             params["full_urls"] = "true"
+        if self.language:
+            params["language"] = self.language
 
         response = requests.post(
             f"{self.base_url}/serpApi",

@@ -183,6 +183,7 @@ for doc in result["documents"]:
 | `proxy_country` | `None` | Two-letter country code for localised results |
 | `top_k` | `None` | Keep at most this many results |
 | `full_urls` | `False` | Wait until Google gives out every result's real URL (see below) |
+| `language` | `None` | Language of the Google interface, as a language code (`de`, `fr`, `pt-BR`); English when `None` (see below) |
 | `base_url` | `https://api.scrapeunblocker.com` | API base URL |
 | `timeout` | `180` | HTTP timeout in seconds |
 
@@ -200,6 +201,20 @@ search = ScrapeUnblockerWebSearch(full_urls=True)
 ```
 
 The call then takes up to about 40 seconds longer. It is billed the same.
+
+#### Search in another language
+
+`language` sets the language of the Google interface, as a language code such as
+`de`, `fr`, `pt-BR` or `zh-TW` (Google's `hl`). Google ranks by it too, so with
+`proxy_country` it returns what a local user sees, for example German Wikipedia
+and a brand's German pages:
+
+```python
+search = ScrapeUnblockerWebSearch(language="de", proxy_country="de")
+```
+
+English when left out. A value that is not a language code makes the API answer
+422.
 
 ## In a pipeline
 

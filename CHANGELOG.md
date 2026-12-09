@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0
+
+- `ScrapeUnblockerWebSearch` takes `language` (default `None`): the language of
+  the Google interface, as a language code (`de`, `fr`, `pt-BR`, `zh-TW`,
+  Google's `hl`). English when `None`. Google ranks by it too, so
+  `language="de"` with `proxy_country="de"` returns what a German user sees. A
+  value that is not a language code makes the API answer 422. Sent to
+  `/serpApi` only when set, and saved with the component in `to_dict()`.
+
 ## 0.5.1
 
 - `ScrapeUnblockerFetcher(list_elements=True, parsed_data=True)` raises
